@@ -213,7 +213,7 @@
 .hero-pro .hero-group {
   margin: 16px auto 0;
   max-width: min(100%, 48rem);
-  font-size: clamp(1.6rem, 4.2vw, 3.05rem);
+  font-size: clamp(1.72rem, 4.5vw, 3.15rem);
   font-weight: 800;
   letter-spacing: 0.14em;
   text-indent: 0.14em;
@@ -234,7 +234,7 @@
   flex-wrap: wrap;
   gap: 0;
   margin: 22px auto 0;
-  font-size: clamp(1.15rem, 2.2vw, 1.9rem);
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
   font-weight: 800;
   letter-spacing: 0.08em;
   line-height: 1.4;
@@ -244,6 +244,18 @@
 
 .hero-pro .hero-brand span {
   white-space: nowrap;
+}
+
+/* 英文品牌名更长：整体降一档，保证一行放得下 */
+html[lang="en"] .hero-pro .hero-brand {
+  font-size: clamp(1.3rem, 2.45vw, 2.05rem);
+  letter-spacing: 0.05em;
+}
+
+html[lang="en"] .hero-pro .hero-group {
+  font-size: clamp(1.7rem, 4.1vw, 2.9rem);
+  letter-spacing: 0.1em;
+  text-indent: 0.1em;
 }
 
 .hero-pro .hero-brand .brand-accent {
@@ -618,13 +630,13 @@
 
   .hero-pro .hero-group {
     margin-top: 12px;
-    font-size: clamp(1.28rem, 6.2vw, 1.62rem);
+    font-size: clamp(1.34rem, 6.4vw, 1.72rem);
     letter-spacing: 0.1em;
     text-indent: 0.1em;
   }
 
   .hero-pro .hero-brand {
-    font-size: 1rem;
+    font-size: 1.16rem;
     letter-spacing: 0.03em;
     gap: 0 0;
     margin-top: 20px;

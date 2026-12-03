@@ -779,7 +779,7 @@
       'index.hero.brand1': 'Yinshu Tech',
       'index.hero.brand2': 'Ether Singularity',
       'index.hero.brand3': 'Token Export',
-      'index.hero.group': 'Zheng Chenggong International Group',
+      'index.hero.group': 'Koxinga International Group',
       'index.hero.devNote1': 'This node is in',
       'index.hero.devNote2': 'trial mode',
       'index.hero.devNote3': ' — it runs on an intermittent schedule with no live monitoring, so it is not 7×24 online; contracts',
@@ -1372,6 +1372,10 @@
     var langMeta = null;
     for (var k = 0; k < LANGS.length; k++) if (LANGS[k].code === current) langMeta = LANGS[k];
     document.documentElement.setAttribute('dir', (langMeta && langMeta.dir === 'rtl') ? 'rtl' : 'ltr');
+    // 同步 html[lang]：供 CSS 针对不同语言做排版微调（如英文长品牌名收窄字号）
+    if (document.documentElement.getAttribute('lang') !== current) {
+      document.documentElement.setAttribute('lang', current);
+    }
   }
 
   // ---------- 切换语言 ----------
