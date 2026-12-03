@@ -253,9 +253,10 @@ html[lang="en"] .hero-pro .hero-brand {
 }
 
 html[lang="en"] .hero-pro .hero-group {
-  font-size: clamp(1.7rem, 4.1vw, 2.9rem);
-  letter-spacing: 0.1em;
-  text-indent: 0.1em;
+  max-width: min(100%, 60rem);
+  font-size: clamp(1.7rem, 3.7vw, 2.6rem);
+  letter-spacing: 0.08em;
+  text-indent: 0.08em;
 }
 
 .hero-pro .hero-brand .brand-accent {
