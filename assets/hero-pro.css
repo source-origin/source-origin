@@ -209,6 +209,23 @@
   font-weight: 700;
 }
 
+/* ---------- 集团线（主标之下、品牌线之上，中号） ---------- */
+.hero-pro .hero-group {
+  margin: 16px auto 0;
+  max-width: min(100%, 48rem);
+  font-size: clamp(1.6rem, 4.2vw, 3.05rem);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+  line-height: 1.28;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  color: #ffd75e;
+  text-shadow:
+    0 0 16px rgba(245, 197, 24, 0.34),
+    0 0 44px rgba(245, 197, 24, 0.16);
+}
+
 /* ---------- 品牌线（主标下方，大字） ---------- */
 .hero-pro .hero-brand {
   display: flex;
@@ -597,6 +614,13 @@
     width: 16px;
     height: 2px;
     border-radius: 2px;
+  }
+
+  .hero-pro .hero-group {
+    margin-top: 12px;
+    font-size: clamp(1.28rem, 6.2vw, 1.62rem);
+    letter-spacing: 0.1em;
+    text-indent: 0.1em;
   }
 
   .hero-pro .hero-brand {
