@@ -78,6 +78,14 @@ body{background:#02040A;color:#fff;font-family:'PingFang SC','Microsoft YaHei',s
 #map-container{width:100%;height:100%;cursor:grab}
 #map-container:active{cursor:grabbing}
 
+.gl-loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;background:radial-gradient(circle at center,rgba(0,40,90,.35) 0%,rgba(2,4,10,.92) 70%);z-index:5;transition:opacity .45s ease;
+  color:#8fd6ff;font-size:13px;letter-spacing:2px}
+.gl-loading.hide{opacity:0;pointer-events:none}
+.gl-ring{width:44px;height:44px;border-radius:50%;border:2px solid rgba(0,212,255,.18);border-top-color:#00D4FF;
+  animation:glspin 1s linear infinite;box-shadow:0 0 24px rgba(0,212,255,.35)}
+@keyframes glspin{to{transform:rotate(360deg)}}
+
 /* ---------- 底部播报 ---------- */
 .footer{height:44px;background:rgba(8,14,26,0.95);border-top:1px solid rgba(0,212,255,0.3);
   display:flex;align-items:center;padding:0 clamp(10px,1.6vw,24px);overflow:hidden;font-size:14px;z-index:1;position:relative}
@@ -218,6 +226,7 @@ body{background:#02040A;color:#fff;font-family:'PingFang SC','Microsoft YaHei',s
     <!-- 中：3D 地球 -->
     <div class="center-panel">
       <div id="map-container"></div>
+      <div class="gl-loading" id="gl-loading"><div class="gl-ring"></div><span id="gl-msg">地球引擎加载中</span></div>
     </div>
 
     <!-- 右：结算 + 共建者 -->
@@ -326,13 +335,61 @@ createApp({
     const fmt = (n) => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
     let timer, chart;
-    onMounted(() => {
-      chart = echarts.init(document.getElementById('map-container'));
+
+    const waitForSize = (el, timeout = 4000) => new Promise((resolve) => {
+      const ok = () => el.clientWidth > 20 && el.clientHeight > 20;
+      if (ok()) return resolve(true);
+      const t0 = Date.now();
+      const tick = () => {
+        if (ok()) return resolve(true);
+        if (Date.now() - t0 > timeout) return resolve(false);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+
+    const loadTexture = (url) => new Promise((resolve) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = url;
+      if (img.decode) {
+        img.decode().then(() => resolve(img)).catch(() => {});
+      }
+    });
+
+    const hasWebGL = () => {
+      try {
+        const c = document.createElement('canvas');
+        return !!(c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl'));
+      } catch (e) { return false; }
+    };
+
+    const hideLoading = (msg) => {
+      const box = document.getElementById('gl-loading');
+      if (!box) return;
+      if (msg) { const m = document.getElementById('gl-msg'); if (m) m.textContent = msg; }
+      box.classList.add('hide');
+      setTimeout(() => { box.style.display = 'none'; }, 500);
+    };
+
+    onMounted(async () => {
+      const el = document.getElementById('map-container');
+      const sized = await waitForSize(el);
+      if (!sized) { hideLoading('地球区域尺寸异常'); return; }
+      if (!hasWebGL()) { hideLoading('当前浏览器未启用 WebGL，已降级为静态看板'); return; }
+
+      const small = window.innerWidth < 620 || (window.devicePixelRatio > 1.5 && window.innerWidth < 900);
+      const texUrl = small ? 'assets/earth-blue-marble-sm.jpg' : 'assets/earth-blue-marble.jpg';
+      const tex = await loadTexture(texUrl);
+
+      chart = echarts.init(el, null, { renderer: 'canvas' });
 
       const option = {
         backgroundColor: 'transparent',
         globe: {
-          baseTexture: 'assets/earth-blue-marble.jpg',
+          baseTexture: tex || texUrl,
           environment: '#02040A',
           shading: 'color',
           viewControl: {
@@ -347,7 +404,7 @@ createApp({
             ambient: { intensity: 0.4 }
           },
           itemStyle: {
-            areaColor: 'rgba(11, 27, 61, 0.5)',
+            areaColor: tex ? 'rgba(11, 27, 61, 0.5)' : '#0b1b3d',
             borderColor: '#00D4FF',
             borderWidth: 1.2,
             shadowColor: 'rgba(0, 212, 255, 0.8)',
@@ -394,7 +451,14 @@ createApp({
       };
 
       chart.setOption(option);
-      window.addEventListener('resize', () => chart.resize());
+      hideLoading();
+
+      const onResize = () => chart && chart.resize();
+      window.addEventListener('resize', onResize);
+      window.addEventListener('orientationchange', () => setTimeout(onResize, 260));
+      if (window.ResizeObserver) {
+        new ResizeObserver(onResize).observe(el);
+      }
 
       timer = setInterval(() => {
         energy.value.guangdong_live_power_kw = 296 + Math.floor(Math.random() * 5);
